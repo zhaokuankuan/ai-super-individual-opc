@@ -4,7 +4,7 @@
 </style><header><strong>AI 超级个体与一人公司　/　副业实战</strong><b>离线练习册　·　100 项</b></header><main><aside><strong>选择一个项目</strong><input id="q" placeholder="搜编号或名称，如 091" aria-label="搜索"><select id="group" aria-label="分类"><option value="">全部类别</option></select><nav></nav></aside><section>
 <small id="tag"></small><h1></h1><p id="brief"></p>
 <h2>01　修改需求，复制到工具里</h2>
-<textarea id="prompt" rows="9" aria-label="制作提示词"></textarea><button class="primary" id="copy">复制提示词</button> <a id="skill" download>下载 Skill 压缩包</a> <button id="reset">还原示例</button><span role="status" id="msg"></span>
+<textarea id="prompt" rows="9" aria-label="制作提示词"></textarea><button class="primary" id="copy">复制提示词</button> <a id="lab" target="_blank" rel="noopener">打开样稿工作台</a> <a id="skill" download>下载 Skill 压缩包</a> <button id="reset">还原示例</button><span role="status" id="msg"></span>
 <h2>02　动手制作</h2><p id="guide"></p><p id="detail"></p>
 <h2>03　核对样品</h2><p id="check"></p>
 <details><summary>展开返修提示词与接单建议</summary><textarea rows="5" id="review" aria-label="返修提示词"></textarea><p id="sell"></p></details>
@@ -15,7 +15,7 @@ const $=s=>document.querySelector(s),q=$('#q'),g=$('#group'),p=$('#prompt'),msg=
 for(const v of new Set(data.map(x=>x.group)))g.add(new Option(v,v))
 let current
 function show(x){
- current=x; msg.textContent=''
+ current=x; msg.textContent='';$('#lab').href='lab/index.html#'+x.n
  $('h1').textContent=x.title;$('#tag').textContent='项目 '+x.n+'　/　'+x.group+'　·　建议用 '+x.tool
  $('#brief').textContent='模拟需求　'+x.case
  p.value=x.prompt;$('#review').value=x.review;$('#skill').href='skills/opc-'+x.n+'.zip'

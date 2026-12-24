@@ -1,5 +1,17 @@
 # AI 超级个体与一人公司
 
+**实做版**　[100 项实战目录](projects/README.md) · [66 条同类成交记录](lab/cases.md) · [样稿与附件](lab/files/) · [验证范围](sources.md)
+
+解压后双击根目录 index.html，搜索项目，点「打开样稿工作台」。也可以直接打开 lab/index.html。每项都有四步实截、可编辑样稿与导出的 TXT。推荐先看下面三个。
+
+|从这里开始|能看到什么|
+|---|---|
+|[002 老照片修复](projects/002.md#demo)|模拟破损照片与改图对照，重点看该退修的细节|
+|[043 儿童绘本](projects/043.md#demo)|[七页绘本 PDF](lab/files/043.pdf)，翻页看人物与画面的连续性|
+|[072 周报汇报](projects/072.md#demo)|[可编辑的五页 PPTX](lab/files/072.pptx)，替换数据和条形图|
+
+![儿童绘本工作台样稿](lab/shots/043-3.jpg)
+
 拿一只杯子试试。你有实物照片，可以做一张[商品主图](projects/016.md)。只有一句产品描述，也能先交出[三条商品标题](projects/022.md)。想给小店做日报，直接打开[门店练习](examples/results.md)，用四行数据检查自己的结果。
 
 **第一次来**　[下载完整练习包](https://github.com/zhaokuankuan/ai-super-individual-opc/archive/refs/heads/main.zip)，解压全部，双击 `index.html`。[看截图跟做](tools/start.md)。也可以在 GitHub 直接阅读，不用安装任何技能。
@@ -32,6 +44,6 @@
 
 **直接看样稿**　[练习纸与答案](examples/059.pdf) · [简历框架](examples/071.pdf) · [五页门店周报](examples/072.pdf)。解压后双击同名 HTML 文件可修改正文。
 
-做出样品后，跟着[模拟订单从询价走到交付](order.md)。项目均为练习设计，没有真实成交或收入承诺。★ 代表加写了实操示范的十项。其余项目用简版操作卡，部分需要另备原件、剪辑软件或开发环境。
+做出样品后，跟着[模拟订单从询价走到交付](order.md)。项目均为练习设计，没有真实成交或收入承诺。★ 代表加写了实操示范的十项。全部项目都附工作台操作图，部分需要另备原件、剪辑软件或开发环境。
 
 [截图来源与验证范围](sources.md)　·　[技能目录](skills/)　·　[练习文件](examples/)
