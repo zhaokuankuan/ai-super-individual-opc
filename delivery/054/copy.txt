@@ -1,0 +1,17 @@
+A small coffee, please
+
+店员　What can I get you? 想喝什么？
+
+顾客　A small coffee, please. 一小杯咖啡，谢谢。
+
+店员　For here or to go? 在这里喝还是带走？
+
+顾客　To go, please. 请帮我打包。
+
+店员　Anything else? 还需要别的吗？
+
+顾客　That’s all, thanks. 就这些，谢谢。
+
+替换练习　把小杯带走换成大杯堂食。答案：A large coffee, please. For here, thanks.
+
+易混点　to go 在这里表示带走。go to 后面通常接目的地。

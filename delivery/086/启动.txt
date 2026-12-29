@@ -1,0 +1,1 @@
+安装含 tkinter 的 Python 3，运行 python 086.py，选择照片所在目录。核对清单后确认，输出至 photo-output，源文件不动。

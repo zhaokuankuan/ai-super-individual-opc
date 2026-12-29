@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>手工皂分件排版</title><style>body{margin:5%;background:#eeeade;color:#173c37;font:18px Microsoft YaHei}canvas{width:260px;display:block}section{display:inline-block;margin:20px}button{padding:10px}</style><h1>手工皂 · 分件排版</h1>请分别选用已去底的透明 PNG，按原比例居中并导出。<main></main><script>
+for(let n of ['S01','S02','S03']){
+let s=document.createElement('section');s.innerHTML='<h2>'+n+'</h2><input type=file accept="image/png"><canvas width=1200 height=1200></canvas><button disabled>下载 PNG</button>'
+document.querySelector('main').append(s)
+let c=s.querySelector('canvas'),ctx=c.getContext('2d'),b=s.querySelector('button')
+s.querySelector('input').onchange=async e=>{b.disabled=true;let im=await createImageBitmap(e.target.files[0]);ctx.fillStyle='#fff9ed';ctx.fillRect(0,0,1200,1200);let r=940/Math.max(im.width,im.height);ctx.save();ctx.shadowColor='#50361436';ctx.shadowBlur=35;ctx.shadowOffsetY=20;ctx.drawImage(im,(1200-im.width*r)/2,(1200-im.height*r)/2,im.width*r,im.height*r);ctx.restore();im.close();b.disabled=false}
+b.onclick=()=>{let a=document.createElement('a');a.href=c.toDataURL();a.download=n+'.png';a.click()}
+}</script>

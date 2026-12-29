@@ -1,0 +1,1 @@
+运行 python 092.py 待整理目录 预览映射。核对后运行 python 092.py 待整理目录 --copy 生成 output 目录和清单。

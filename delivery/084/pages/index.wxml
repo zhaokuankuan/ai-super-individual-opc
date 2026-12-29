@@ -1,0 +1,1 @@
+<input type="number" placeholder="输入分钟" bindinput="typing" /><button bindtap="add">记一笔</button><text>合计 {{total}} 分钟</text><view wx:for="{{rows}}" wx:key="index">{{item}} 分钟</view>

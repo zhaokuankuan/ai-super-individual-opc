@@ -1,5 +1,7 @@
 # AI 超级个体与一人公司
 
+**[100 项交付文件与独立下载包](delivery/README.md)**　离线解压后打开 `delivery/index.html`。每项含可用文件、预览、提示词、Skill 和验证说明。采用模拟素材，需替换原件的项目见各项说明。
+
 **本轮实操**　[浏览 100 项修订稿、四步截图与附件检查](runs/README.md) · 离线打开 `runs/index.html` 可搜索和切换截图。原版样稿和截图保留在 `lab`。
 
 **实做版**　[100 项实战目录](projects/README.md) · [66 条同类成交记录](lab/cases.md) · [样稿与附件](lab/files/) · [验证范围](sources.md)

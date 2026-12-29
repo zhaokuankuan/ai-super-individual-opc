@@ -1,0 +1,1 @@
+安装 Python 3，执行 python -m pip install imageio-ffmpeg。按 captions.srt 每段各放一张 01.jpg、02.jpg 等到素材目录。运行 python replace.py 素材目录 新片.mp4。输出保留合成语音，字幕为独立 SRT，可在播放器载入。

@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>让长边回到 1200</title><style>
+body{font:18px/1.8 "Microsoft YaHei",sans-serif;background:#f8f3e8;color:#183f39;max-width:840px;padding:5%;margin:auto}h1{line-height:1.25}header{color:#ae5933;font-weight:bold;letter-spacing:2px}button,a,textarea,input{font:inherit;max-width:100%;box-sizing:border-box;margin:6px 0;padding:9px 16px;border:1px solid #abb5aa;border-radius:8px;background:white;color:inherit}textarea{display:block;width:100%;min-height:145px}button{background:#195649;color:#fff;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;font:inherit}section{break-inside:avoid;margin:25px 0}figure{margin:0;aspect-ratio:1;width:270px;max-width:100%;background-size:406% 406%;border-radius:12px}dialog{border:none;padding:25px;max-width:85vw}dialog figure{width:min(520px,75vw)}@media print{.controls,button,header{display:none}*{print-color-adjust:exact}}
+</style><header>OPC　/　087</header><h1>让长边回到 1200</h1><input type=file accept="image/jpeg" multiple><div></div><script>const $=s=>document.querySelector(s);$('input').onchange=async()=>{
+ $('div').replaceChildren()
+ for(const f of $('input').files){
+ if(f.type!=='image/jpeg')continue
+ const b=await createImageBitmap(f),r=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas')
+ c.width=Math.max(1,Math.round(b.width*r));c.height=Math.max(1,Math.round(b.height*r));c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ let a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.86);a.download='out-'+f.name;a.textContent=f.name+'　'+b.width+' × '+b.height+' → '+c.width+' × '+c.height+'　下载';c.style.width='140px';$('div').append(c,a,document.createElement('br'));b.close()
+ }}</script></html>
