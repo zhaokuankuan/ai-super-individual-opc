@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100 项实操记录 · OPC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3ee;color:#193e39;font:16px/1.65 "Microsoft YaHei",sans-serif}
+header{display:flex;justify-content:space-between;padding:16px 4%;background:#163e39;color:white}
+header a{color:white}
+main{max-width:1420px;margin:24px auto;padding:0 3%;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px}
+input,button,a{font:inherit;color:inherit}
+input,button{border:1px solid #ccd7cf;border-radius:7px;padding:8px 12px;background:white}
+button{cursor:pointer}
+button:hover,a:hover{color:#ad5326}
+button[aria-pressed=true],nav a[aria-current=page]{background:#bfe28e;color:#163e39}
+input{width:100%}
+nav{height:calc(100vh - 175px);overflow:auto;margin-top:12px}
+nav a{display:block;text-decoration:none;padding:8px;border-radius:5px}
+h1{font-size:26px;line-height:1.4;margin:4px 0}
+p{margin:10px 0}
+small{color:#47645e}
+img{width:100%;display:block;border-radius:8px;margin:12px 0}
+#steps,#files{display:flex;gap:8px;flex-wrap:wrap}
+#files a{background:white;padding:6px 12px;border-radius:6px;text-decoration:none;border:1px solid #ccd7cf}
+#files a:first-child{background:#195649;color:white}
+@media(max-width:760px){main{display:block;margin:10px auto}nav{height:108px;margin:6px 0 14px}header{font-size:14px}button{padding:6px 8px}h1{font-size:22px}}
+</style>
+<header><b>OPC　/　100 项实操记录</b><a href="../index.html">返回练习册</a></header>
+<main>
+<aside><input type="search" placeholder="搜编号、名称或分类" aria-label="搜索项目"><nav aria-label="项目列表"></nav></aside>
+<section>
+<small id="group"></small>
+<h1></h1>
+<p id="revision"></p>
+<div id="steps"></div>
+<a id="zoom" target="_blank" rel="noopener"><img alt="操作截图"></a>
+<div id="files"></div>
+<p id="check"></p>
+<small>使用仓库模拟素材，截图记录本地工作台操作。视频和配音类为文字样稿。点击截图可查看原图。</small>
+</section>
+</main>
+<script src="../lab/data.js"></script>
+<script>
+const get = s => document.querySelector(s)
+const search = get('input')
+const list = get('nav')
+const stages = ['01 需求','02 编辑','03 效果','04 下载']
+let current
+function link(parent,label,url){
+  const a = document.createElement('a')
+  a.href = url
+  a.textContent = label
+  parent.append(a)
+  return a
+}
+function filter(){
+  list.replaceChildren()
+  const q = search.value.trim().toLowerCase()
+  for(const x of works){
+    if(!(x.n+x.name+x.group).toLowerCase().includes(q)) continue
+    const a = link(list,x.n+'　'+x.name,'#'+x.n)
+    if(x===current) a.setAttribute('aria-current','page')
+  }
+  if(!list.childElementCount) list.textContent='没有匹配项，请更换关键词。'
+}
+function show(step){
+  const src = current.n+'/'+step+'.jpg'
+  get('#zoom').href = src
+  get('img').src = src
+  get('img').alt = current.name+' · '+stages[step-1]
+  Array.from(get('#steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===step)))
+}
+function openCase(){
+  current = works.find(x=>x.n===location.hash.slice(1)) || works[0]
+  const n = current.n
+  get('#group').textContent = current.group+'　/　'+n
+  get('h1').textContent = current.name
+  get('#revision').textContent = current.parts.at(-1)
+  get('#check').textContent = '验收提示　'+current.check
+  const files = get('#files')
+  files.replaceChildren()
+  link(files,'打开工作台','../lab/index.html#'+n)
+  link(files,'排版 PDF',n+'/proof.pdf')
+  link(files,'修订稿 TXT',n+'/result.txt')
+  link(files,'步骤与提示词',n+'/README.md')
+  link(files,'Skill 包','../skills/opc-'+n+'.zip')
+  show(3)
+  filter()
+  const active = list.querySelector('[aria-current]')
+  if(active) list.scrollTop += active.getBoundingClientRect().top-list.getBoundingClientRect().top
+}
+stages.forEach((name,i)=>{
+  const b = document.createElement('button')
+  b.textContent = name
+  b.onclick = ()=>show(i+1)
+  get('#steps').append(b)
+})
+search.oninput = filter
+window.onhashchange = openCase
+openCase()
+</script>
+</html>

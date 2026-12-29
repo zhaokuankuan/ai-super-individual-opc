@@ -1,5 +1,7 @@
 # AI 超级个体与一人公司
 
+**本轮实操**　[浏览 100 项修订稿、四步截图与附件检查](runs/README.md) · 离线打开 `runs/index.html` 可搜索和切换截图。原版样稿和截图保留在 `lab`。
+
 **实做版**　[100 项实战目录](projects/README.md) · [66 条同类成交记录](lab/cases.md) · [样稿与附件](lab/files/) · [验证范围](sources.md)
 
 解压后双击根目录 index.html，搜索项目，点「打开样稿工作台」。也可以直接打开 lab/index.html。每项都有四步实截、可编辑样稿与导出的 TXT。推荐先看下面三个。

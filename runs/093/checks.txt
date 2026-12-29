@@ -1,0 +1,5 @@
+使用纯色测试图。缺 SKU02-back.jpg 时中止，补齐后四张均为 1200 × 1200。
+SKU01-front.jpg
+SKU01-back.jpg
+SKU02-front.jpg
+SKU02-back.jpg
