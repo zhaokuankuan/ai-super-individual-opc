@@ -1,4 +1,26 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><title>不会湿的伞</title>
-<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}@media print{button{display:none}body{margin:0}}</style>
-<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><article contenteditable="true"><h1>不会湿的伞</h1><small>原创有声故事　 /　 045</small><p>店主　〔慢〕这把伞，怎么一滴雨也没沾？我把伞放在灯下，沿着每一根伞骨摸过去。窗外已经下了三天的雨，伞上却还带着一点太阳晒过的味道。</p><p>来客　〔轻〕它在门口等一个人。那个人每次出门，都会把它忘在原处。哪怕走到街口，雨水灌满了鞋子，他也只肯在屋檐底下等。</p><p>店主　我知道那处屋檐。小时候，父亲总在那里等我放学。他肩上的衬衣湿得能拧出水，怀里的书包却是干的。后来街口拆了，我也接下了这间修伞铺。</p><p>来客　〔停两秒〕他说，这一回，想让你去接他。</p><p>店主　我走出柜台，把伞撑到来客头上。第一滴雨敲响伞面。那人抬起头来，鼻梁上架着我熟悉的旧眼镜。我往他那边挪了一步，终于明白，伞为什么总是干的。</p><p>音效表　开场远雨，柜台后木凳轻响。末段第一滴雨落在伞面，渐收环境声。</p></article>
-<script>function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>不会湿的伞</title>
+<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}body{overflow-wrap:anywhere;padding:0 12px} button{margin:4px} #notice{color:#9c421a} @media print{button,#notice,article>small{display:none}body{margin:0}}</style>
+<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><button id="clean" onclick="publish()">导出客户阅读版</button>
+<div id="notice" role="status"></div><article contenteditable="plaintext-only"><h1>不会湿的伞</h1><small>原创有声故事　 /　 045</small><p>店主　〔慢〕这把伞，怎么一滴雨也没沾？我把伞放在灯下，沿着每一根伞骨摸过去。窗外已经下了三天的雨，伞上却还带着一点太阳晒过的味道。</p><p>来客　〔轻〕它在门口等一个人。那个人每次出门，都会把它忘在原处。哪怕走到街口，雨水灌满了鞋子，他也只肯在屋檐底下等。</p><p>店主　我知道那处屋檐。小时候，父亲总在那里等我放学。他肩上的衬衣湿得能拧出水，怀里的书包却是干的。后来街口拆了，我也接下了这间修伞铺。</p><p>来客　〔停两秒〕他说，这一回，想让你去接他。</p><p>店主　我走出柜台，把伞撑到来客头上。第一滴雨敲响伞面。那人抬起头来，鼻梁上架着我熟悉的旧眼镜。我往他那边挪了一步，终于明白，伞为什么总是干的。</p><p>音效表　开场远雨，柜台后木凳轻响。末段第一滴雨落在伞面，渐收环境声。</p></article>
+<script>
+function publish(){
+  const a=document.querySelector('article').cloneNode(true)
+  a.removeAttribute('contenteditable')
+  a.querySelectorAll('small,script,iframe,object,embed').forEach(e=>e.remove())
+  const title=a.querySelector('h1')?.textContent.trim()
+  const notice=document.querySelector('#notice')
+  notice.textContent=''
+  if(!title||a.textContent.trim()===title){notice.textContent='请保留标题及正文';return}
+  const marks=a.textContent.match(/模拟|示例|虚构|占位|待核|待补|待定|待确认|_{2,}/g)
+  if(marks&&!confirm('正文中含有 '+[...new Set(marks)].join('、')+'。仅在这是约定交付的空白模板或练习时继续。'))return
+  const doc=document.implementation.createHTMLDocument(title)
+  doc.documentElement.lang='zh'
+  doc.head.prepend(document.querySelector('meta[charset]').cloneNode())
+  doc.head.append(document.querySelector('meta[name=viewport]').cloneNode(),document.querySelector('style').cloneNode(true))
+  doc.body.append(a)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}))
+  link.download='阅读版.html';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>

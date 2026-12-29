@@ -2,7 +2,7 @@ from base import *
 import hashlib, re,zipfile
 for doc in out.glob('**/README.md'):
     for ref in re.findall(r'\]\(([^)]+)\)',doc.read_text(encoding='utf8')):
-        assert (doc.parent/ref).exists(),ref
+        assert (doc.parent/ref.split('#')[0]).exists(),ref
 t=start()
 t.goto((root/'index.html').as_uri())
 t.click('a[href="delivery/index.html"]')
@@ -22,7 +22,10 @@ with tempfile.TemporaryDirectory() as d:
         assert hashlib.sha256(p.read_bytes()).hexdigest()==digest
         dest=Path(d)/p.stem
         with zipfile.ZipFile(p) as z:
+            assert 'client.html' in z.namelist() and z.testzip() is None
             z.extractall(dest)
+        t.goto((dest/'client.html').as_uri())
+        assert t.input_value('#case')==p.stem and t.input_value('#scope')
         for file in (dest/'files').glob('**/*.html'):
             failed=[]
             page=t.context.browser.new_page()

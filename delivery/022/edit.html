@@ -1,4 +1,26 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><title>三种上架标题</title>
-<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}@media print{button{display:none}body{margin:0}}</style>
-<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><article contenteditable="true"><h1>三种上架标题</h1><small>商品标题优化　 /　 022</small><p>蓝釉陶杯 手工款 320毫升</p><p>320毫升蓝釉手工陶杯</p><p>手工蓝釉陶杯 320毫升</p><p>检索入口依次为品类、容量、工艺。规格取自模拟商品单，仅采用蓝釉、陶杯、手工和 320 毫升四个事实。</p></article>
-<script>function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>三种上架标题</title>
+<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}body{overflow-wrap:anywhere;padding:0 12px} button{margin:4px} #notice{color:#9c421a} @media print{button,#notice,article>small{display:none}body{margin:0}}</style>
+<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><button id="clean" onclick="publish()">导出客户阅读版</button>
+<div id="notice" role="status"></div><article contenteditable="plaintext-only"><h1>三种上架标题</h1><small>商品标题优化　 /　 022</small><p>蓝釉陶杯 手工款 320毫升</p><p>320毫升蓝釉手工陶杯</p><p>手工蓝釉陶杯 320毫升</p><p>检索入口依次为品类、容量、工艺。规格取自模拟商品单，仅采用蓝釉、陶杯、手工和 320 毫升四个事实。</p></article>
+<script>
+function publish(){
+  const a=document.querySelector('article').cloneNode(true)
+  a.removeAttribute('contenteditable')
+  a.querySelectorAll('small,script,iframe,object,embed').forEach(e=>e.remove())
+  const title=a.querySelector('h1')?.textContent.trim()
+  const notice=document.querySelector('#notice')
+  notice.textContent=''
+  if(!title||a.textContent.trim()===title){notice.textContent='请保留标题及正文';return}
+  const marks=a.textContent.match(/模拟|示例|虚构|占位|待核|待补|待定|待确认|_{2,}/g)
+  if(marks&&!confirm('正文中含有 '+[...new Set(marks)].join('、')+'。仅在这是约定交付的空白模板或练习时继续。'))return
+  const doc=document.implementation.createHTMLDocument(title)
+  doc.documentElement.lang='zh'
+  doc.head.prepend(document.querySelector('meta[charset]').cloneNode())
+  doc.head.append(document.querySelector('meta[name=viewport]').cloneNode(),document.querySelector('style').cloneNode(true))
+  doc.body.append(a)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}))
+  link.download='阅读版.html';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>

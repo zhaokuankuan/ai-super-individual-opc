@@ -4,11 +4,19 @@
 
 插图或示意图配 Windows 合成语音，非实拍。没有橘猫实拍动作。
 
+## 客户交付
+
+[离线工作台](../client.html#029) · [使用说明](../handoff.md)
+
+- 收件　自然动作实拍、旁白与时长
+- 建议约定　12 秒三拍短片
+- 验收　三段动作与旁白对应，无危险诱导
+
 ![预览](../previews/029.jpg)
 
 ## 文件
 
-[captions.srt](captions.srt) · [replace.py](replace.py) · [story.mp4](story.mp4) · [换图说明.txt](换图说明.txt)
+[captions.srt](captions.srt) · [fulfil_media.py](fulfil_media.py) · [replace.py](replace.py) · [story.mp4](story.mp4) · [客户版制作.txt](客户版制作.txt) · [换图说明.txt](换图说明.txt)
 
 ## 验证范围
 

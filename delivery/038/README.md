@@ -4,11 +4,19 @@
 
 插图或示意图配 Windows 合成语音，非实拍。三幕为有声图文。
 
+## 客户交付
+
+[离线工作台](../client.html#038) · [使用说明](../handoff.md)
+
+- 收件　三幕剧本、角色授权、灯光设定
+- 建议约定　三幕短剧与对白表
+- 验收　木盆绳索与灯油因果连贯
+
 ![预览](../previews/038.jpg)
 
 ## 文件
 
-[captions.srt](captions.srt) · [replace.py](replace.py) · [story.mp4](story.mp4) · [换图说明.txt](换图说明.txt)
+[captions.srt](captions.srt) · [fulfil_media.py](fulfil_media.py) · [replace.py](replace.py) · [story.mp4](story.mp4) · [客户版制作.txt](客户版制作.txt) · [换图说明.txt](换图说明.txt)
 
 ## 验证范围
 

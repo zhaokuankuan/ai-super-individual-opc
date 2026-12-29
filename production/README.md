@@ -12,9 +12,11 @@ python production/editorial.py
 python production/finish.py
 python production/tools.py
 python production/addons.py
+python production/upgrade.py
 python production/verify.py
 python production/package.py
 python production/check_packages.py
+python production/test_client.py
 ~~~
 
 使用 lab/art 中的模拟图片、lab/files 原附件、examples 表格和 runs/087 纯色测试图。每个 ZIP 包含 files 和 reference 两个目录。verify.py 读取实际文件并保存预览和检查记录，check_packages.py 在临时目录解压，验证文件哈希、链接和独立 HTML 加载。

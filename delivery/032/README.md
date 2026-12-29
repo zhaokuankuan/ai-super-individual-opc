@@ -4,11 +4,19 @@
 
 插图或示意图配 Windows 合成语音，非实拍。无现场采访。
 
+## 客户交付
+
+[离线工作台](../client.html#032) · [使用说明](../handoff.md)
+
+- 收件　工位录像、采访确认、可公开范围
+- 建议约定　45 秒工位短片和采访字幕
+- 验收　三个工位顺序正确，清除客户订单信息
+
 ![预览](../previews/032.jpg)
 
 ## 文件
 
-[captions.srt](captions.srt) · [replace.py](replace.py) · [story.mp4](story.mp4) · [换图说明.txt](换图说明.txt)
+[captions.srt](captions.srt) · [fulfil_media.py](fulfil_media.py) · [replace.py](replace.py) · [story.mp4](story.mp4) · [客户版制作.txt](客户版制作.txt) · [换图说明.txt](换图说明.txt)
 
 ## 验证范围
 

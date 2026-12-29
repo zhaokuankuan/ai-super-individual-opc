@@ -1,4 +1,26 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><title>两天慢走一座城</title>
-<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}@media print{button{display:none}body{margin:0}}</style>
-<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><article contenteditable="true"><h1>两天慢走一座城</h1><small>旅游攻略　 /　 063</small><p>第 1 天　老街片区</p><p>上午沿街步行，午后预留 20 分钟到河边书店。雨天直接进书店。出发前确认营业时段与河岸通行情况。</p><p>第 2 天　北门片区</p><p>上午看社区展厅，下午去北门公园，中间预留 30 分钟机动时间。雨天改约室内手工。</p><p>行前勾选　□ 展厅预约　□ 手作余位　□ 无障碍通道　□ 回程站点</p><p>虚构街区练习。机动时间为行程预算，实际站点和开门时间待核。</p></article>
-<script>function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>两天慢走一座城</title>
+<style>@page{size:A4;margin:18mm}body{max-width:680px;margin:32px auto;color:#183c36;font:17px/1.7 "Microsoft YaHei",sans-serif}h1{font: bold 36px SimSun,serif;border-top:6px solid;padding-top:24px}p{border-bottom:1px solid #d1d9d3;padding-bottom:12px;break-inside:avoid}small{color:#9e4a23}button{padding:8px 18px}td{text-align:center}body{overflow-wrap:anywhere;padding:0 12px} button{margin:4px} #notice{color:#9c421a} @media print{button,#notice,article>small{display:none}body{margin:0}}</style>
+<button onclick="print()">打印 / 保存 PDF</button> <button onclick="save()">下载修改版</button><button id="clean" onclick="publish()">导出客户阅读版</button>
+<div id="notice" role="status"></div><article contenteditable="plaintext-only"><h1>两天慢走一座城</h1><small>旅游攻略　 /　 063</small><p>第 1 天　老街片区</p><p>上午沿街步行，午后预留 20 分钟到河边书店。雨天直接进书店。出发前确认营业时段与河岸通行情况。</p><p>第 2 天　北门片区</p><p>上午看社区展厅，下午去北门公园，中间预留 30 分钟机动时间。雨天改约室内手工。</p><p>行前勾选　□ 展厅预约　□ 手作余位　□ 无障碍通道　□ 回程站点</p><p>虚构街区练习。机动时间为行程预算，实际站点和开门时间待核。</p></article>
+<script>
+function publish(){
+  const a=document.querySelector('article').cloneNode(true)
+  a.removeAttribute('contenteditable')
+  a.querySelectorAll('small,script,iframe,object,embed').forEach(e=>e.remove())
+  const title=a.querySelector('h1')?.textContent.trim()
+  const notice=document.querySelector('#notice')
+  notice.textContent=''
+  if(!title||a.textContent.trim()===title){notice.textContent='请保留标题及正文';return}
+  const marks=a.textContent.match(/模拟|示例|虚构|占位|待核|待补|待定|待确认|_{2,}/g)
+  if(marks&&!confirm('正文中含有 '+[...new Set(marks)].join('、')+'。仅在这是约定交付的空白模板或练习时继续。'))return
+  const doc=document.implementation.createHTMLDocument(title)
+  doc.documentElement.lang='zh'
+  doc.head.prepend(document.querySelector('meta[charset]').cloneNode())
+  doc.head.append(document.querySelector('meta[name=viewport]').cloneNode(),document.querySelector('style').cloneNode(true))
+  doc.body.append(a)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}))
+  link.download='阅读版.html';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='edited.html';a.click()}</script></html>

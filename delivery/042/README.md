@@ -4,11 +4,19 @@
 
 插图或示意图配 Windows 合成语音，非实拍。按模拟单制作，使用前核对实际参数。
 
+## 客户交付
+
+[离线工作台](../client.html#042) · [使用说明](../handoff.md)
+
+- 收件　适龄要求、语速、称呼和禁用内容
+- 建议约定　六段睡前音频及朗读稿
+- 验收　逐段降低节奏，复听结尾无突发声音
+
 ![预览](../previews/042.jpg)
 
 ## 文件
 
-[captions.srt](captions.srt) · [replace.py](replace.py) · [story.mp4](story.mp4) · [voice.wav](voice.wav) · [换图说明.txt](换图说明.txt)
+[captions.srt](captions.srt) · [fulfil_media.py](fulfil_media.py) · [replace.py](replace.py) · [story.mp4](story.mp4) · [voice.wav](voice.wav) · [客户版制作.txt](客户版制作.txt) · [换图说明.txt](换图说明.txt)
 
 ## 验证范围
 

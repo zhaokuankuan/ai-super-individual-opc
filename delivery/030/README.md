@@ -4,11 +4,19 @@
 
 插图或示意图配 Windows 合成语音，非实拍。无数字人驱动和口型。
 
+## 客户交付
+
+[离线工作台](../client.html#030) · [使用说明](../handoff.md)
+
+- 收件　数字人及声音许可、商品原片、功能说明
+- 建议约定　20 秒讲解片、字幕及数字人标识
+- 验收　实物功能有依据，核口型及转场
+
 ![预览](../previews/030.jpg)
 
 ## 文件
 
-[captions.srt](captions.srt) · [replace.py](replace.py) · [story.mp4](story.mp4) · [换图说明.txt](换图说明.txt)
+[captions.srt](captions.srt) · [fulfil_media.py](fulfil_media.py) · [replace.py](replace.py) · [story.mp4](story.mp4) · [客户版制作.txt](客户版制作.txt) · [换图说明.txt](换图说明.txt)
 
 ## 验证范围
 
