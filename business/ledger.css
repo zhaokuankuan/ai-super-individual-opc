@@ -1,0 +1,12 @@
+.wide{grid-column:1/-1}
+#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#summary div,.panel{background:#e2eee7;border-radius:12px;padding:14px}
+#summary strong{display:block;font-size:clamp(17px,2vw,25px);overflow-wrap:anywhere}
+section h2:first-child{margin:0}
+label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+input,select,textarea{display:block;margin-top:5px;font-size:16px;color:var(--ink)}
+nav button,#history{overflow-wrap:anywhere;white-space:pre-line}
+output{color:#935519}
+ol{padding-left:22px}
+li{margin:10px 0}
+@media(max-width:600px){#summary{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}}

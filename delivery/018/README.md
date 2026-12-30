@@ -16,7 +16,7 @@
 
 ## 文件
 
-[collection.png](collection.png) · [layout.html](layout.html) · [S01.png](S01.png) · [S01.svg](S01.svg) · [S02.png](S02.png) · [S02.svg](S02.svg) · [S03.png](S03.png) · [S03.svg](S03.svg)
+[S01.png](S01.png) · [S01.svg](S01.svg) · [S02.png](S02.png) · [S02.svg](S02.svg) · [S03.png](S03.png) · [S03.svg](S03.svg) · [collection.png](collection.png) · [layout.html](layout.html)
 
 ## 验证范围
 

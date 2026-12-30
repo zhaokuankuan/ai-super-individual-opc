@@ -2,6 +2,9 @@ from pathlib import Path
 import json, shutil, subprocess, tempfile, html
 from playwright.sync_api import sync_playwright
 
+if not __debug__:
+    raise RuntimeError("验证依赖断言，请关闭 Python 优化模式")
+
 root=Path(__file__).resolve().parents[1]
 lab=root/'lab'
 out=root/'delivery'

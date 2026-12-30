@@ -19,6 +19,10 @@
 <label>验收条件<textarea id="criteria"></textarea></label>
 <label>修改轮次、反馈期限与不包含的服务<textarea id="terms" placeholder="填写双方已确认的约定"></textarea></label>
 <label>使用许可与交接说明<textarea id="rights" placeholder="写明允许用途、期限、源件是否包含。勿填授权原件或账号资料。"></textarea></label>
+<details><summary>本地订单草稿</summary>
+<small>明文，仅含订单字段。请存到仓库外，不含文件和复核记录。导入后重新核对。</small>
+<button id="exportDraft">保存草稿</button><input id="importDraft" type="file" accept=".json" aria-label="导入订单草稿">
+</details>
 <button id="brief">下载需求确认单</button>
 </section></div>
 <div>
@@ -74,7 +78,7 @@ function refresh(){
   $('status').textContent=''
 }
 for(const [n,x] of Object.entries(specs).sort(([a],[b])=>a.localeCompare(b)))$('case').add(new Option(n+'　'+x.name,n))
-$('case').value=specs[location.hash.slice(1)]?location.hash.slice(1):Object.keys(specs).sort()[0]
+$('case').value=Object.hasOwn(specs,location.hash.slice(1))?location.hash.slice(1):Object.keys(specs).sort()[0]
 let current=val('case')
 $('case').onchange=()=>{
   if((entries.size||val('order')||val('use')||val('terms')||val('rights'))&&!confirm('切换项目将清空当前订单、复核记录和文件。继续吗？')){$('case').value=current;return}
@@ -90,6 +94,27 @@ function save(file,data){
   a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('brief').onclick=()=>save('需求确认单.txt',$('draft').textContent)
+$('exportDraft').onclick=()=>{
+  const fields=Object.fromEntries(texts.map(k=>[k,val(k)]))
+  save('订单.internal.json',JSON.stringify({type:'opc-order-v1',project:current,fields},null,2))
+}
+$('importDraft').onchange=async e=>{
+  const file=e.target.files[0],rev=revision
+  e.target.value=''
+  if(!file)return
+  try{
+    if(file.size>1048576)throw Error()
+    const {type,project,fields}=JSON.parse(await file.text())
+    if(type!=='opc-order-v1'||typeof project!=='string'||!Object.hasOwn(specs,project)||
+      texts.some(k=>typeof fields[k]!=='string'||($(k).maxLength>0&&fields[k].length>$(k).maxLength)))throw Error()
+    if(revision!==rev||!confirm('替换当前订单并清空文件与复核记录？'))return
+    $('case').value=current=project
+    setCase()
+    texts.forEach(k=>$(k).value=fields[k])
+    refresh()
+    $('status').textContent='草稿已载入，请重新选择定稿。'
+  }catch{$('status').textContent='无法导入，请检查草稿格式、项目和大小。'}
+}
 function showFiles(){
   while(urls.length)URL.revokeObjectURL(urls.pop())
   $('list').replaceChildren()
@@ -117,7 +142,7 @@ for(const id of ['files','tree'])$(id).onchange=e=>{
     const parts=key.split('/')
     if(!file.size||path.length>220||parts.some(p=>!p||p.startsWith('.')||/[. ]$|[\\:*?"<>|\x00-\x1f\u202a-\u202e]|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/.test(p))||
       parts.some(p=>/^(reference|skill\.md|prompt\.txt|内部记录.*|opc-\d+\.zip|thumbs\.db|~\$.*)$/.test(p))||/\.(pem|pfx|key|kdbx)$/.test(key)||
-      entries.has(key)||/^(交付说明\.txt|sha256sums)$/.test(key)){
+      key.endsWith('.internal.json')||entries.has(key)||/^(交付说明\.txt|sha256sums)$/.test(key)){
       errors.push(path);continue
     }
     entries.set(key,{file,path})
@@ -135,16 +160,16 @@ function pack(files){
   const local=[],central=[]
   let offset=0,length=0
   const date=new Date()
-  for(const [path,bytes] of files){
+  for(const [path,bytes,source] of files){
     const name=enc.encode(path)
-    let crc=0xffffffff
-    for(let j=0;j<bytes.length;j++)crc=table[(crc^bytes[j])&255]^(crc>>>8)
+    let crc=source?source.crc:0xffffffff
+    if(!source)for(let j=0;j<bytes.length;j++)crc=table[(crc^bytes[j])&255]^(crc>>>8)
     const h=new Uint8Array(30),v=new DataView(h.buffer)
     v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,2048,true)
     v.setUint16(10,(date.getHours()<<11)|(date.getMinutes()<<5)|(date.getSeconds()>>1),true)
     v.setUint16(12,((date.getFullYear()-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate(),true)
     v.setUint32(14,~crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true)
-    local.push(h,name,bytes)
+    local.push(h,name,source?source.file:bytes)
     const c=new Uint8Array(46),d=new DataView(c.buffer)
     d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);c.set(h.subarray(4),6);d.setUint32(42,offset,true)
     central.push(c,name);length+=46+name.length;offset+=30+name.length+bytes.length
@@ -169,14 +194,17 @@ $('release').onclick=async()=>{
     const files=[],sums=[]
     status.textContent='正在核对文件…'
     for(const {path,file} of entries.values()){
+      status.textContent='核对 '+(files.length+1)+' / '+entries.size+'　'+path
       const bytes=new Uint8Array(await file.arrayBuffer()),digest=await sha(bytes)
       if(rev!==revision)return
       if(specs[val('case')].samples.includes(digest))throw Error(path+' 与仓库演示稿完全相同，请核对并替换为客户定稿。')
-      if(/\.zip$/i.test(path)&&new TextDecoder('latin1').decode(bytes.subarray(-65536)).includes('reference/prompt.txt'))throw Error('请选择客户定稿，不能直接转交内部制作包。')
+      if(/\.zip$/i.test(path)&&/OPC-INTERNAL-V1|reference\/prompt\.txt/.test(new TextDecoder('latin1').decode(bytes.subarray(-65536))))throw Error('请选择客户定稿，不能直接转交内部制作包。')
       if(/\.(txt|csv|srt|html?|md)$/i.test(path)&&/待确认|待核|待补|模拟单|合成练习|示例预算|演示素材|虚构示例/.test(new TextDecoder().decode(bytes))){
         if(!confirm(path+' 中有待核或演示字样。请确认这是客户要求的异常清单、空白模板等有效内容。继续交付吗？'))throw Error('请核对文件内容。')
       }
-      files.push([path,bytes]);sums.push(digest+'  '+path)
+      let crc=0xffffffff
+      for(const b of bytes)crc=table[(crc^b)&255]^(crc>>>8)
+      files.push([path,{length:bytes.length},{file,crc}]);sums.push(digest+'  '+path)
     }
     const info=enc.encode(brief()+'\n\n文件清单\n'+files.map(([name,data])=>name+'　'+data.length+' B').join('\n')+'\n')
     sums.push(await sha(info)+'  交付说明.txt')

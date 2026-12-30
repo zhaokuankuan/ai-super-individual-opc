@@ -16,7 +16,7 @@
 
 ## 文件
 
-[066.zip](066.zip) · [expected.txt](expected.txt) · [sample.csv](receipt-days/sample.csv) · [SKILL.md](receipt-days/SKILL.md)
+[066.zip](066.zip) · [expected.txt](expected.txt) · [SKILL.md](receipt-days/SKILL.md) · [sample.csv](receipt-days/sample.csv)
 
 ## 验证范围
 

@@ -1,5 +1,11 @@
 from base import *
+from catalog import projects, files_for, prompt
 import hashlib, re,zipfile
+expected={x['n']:x for x in projects}
+lines=(out/'SHA256SUMS').read_text().splitlines()
+assert len(lines)==len(expected)
+assert {line.split()[1] for line in lines}=={'packages/'+n+'.zip' for n in expected}
+assert {p.stem for p in (out/'packages').glob('*.zip')}==set(expected)
 for doc in out.glob('**/README.md'):
     for ref in re.findall(r'\]\(([^)]+)\)',doc.read_text(encoding='utf8')):
         assert (doc.parent/ref.split('#')[0]).exists(),ref
@@ -16,13 +22,22 @@ assert e.value.path().read_bytes()==(out/'packages/028.zip').read_bytes()
 t.set_viewport_size({'width':375,'height':800})
 assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
 with tempfile.TemporaryDirectory() as d:
-    for line in (out/'SHA256SUMS').read_text().splitlines():
+    for line in lines:
         digest,path=line.split()
         p=out/path
         assert hashlib.sha256(p.read_bytes()).hexdigest()==digest
         dest=Path(d)/p.stem
         with zipfile.ZipFile(p) as z:
             assert 'client.html' in z.namelist() and z.testzip() is None
+            n=p.stem
+            x=expected[n]
+            contents={'files/'+item.relative_to(out/n).as_posix():item.read_bytes() for item in files_for(out/n,x)}
+            contents['reference/prompt.txt']=prompt(x).encode()
+            contents['reference/opc-'+n+'.zip']=(root/f'skills/opc-{n}.zip').read_bytes()
+            contents['reference/preview.jpg']=(out/f'previews/{n}.jpg').read_bytes()
+            assert z.comment==b'OPC-INTERNAL-V1'
+            assert sorted(z.namelist())==sorted([*contents,'README.txt','client.html'])
+            assert all(z.read(k)==v for k,v in contents.items()),n
             z.extractall(dest)
         t.goto((dest/'client.html').as_uri())
         assert t.input_value('#case')==p.stem and t.input_value('#scope')

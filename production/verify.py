@@ -57,7 +57,10 @@ def test(i):
             assert checks[i] in value,value
             with t.expect_download() as e:t.click('#save')
             assert e.value.path().read_text(encoding='utf8')==value
-            write(i,'output.txt',value)
+            if '--write' in sys.argv:
+                write(i,'output.txt',value)
+            else:
+                assert (f/'output.txt').read_text(encoding='utf8').strip()==value.strip(), n
             tests.append('默认输入运行，核对输出关键词与下载结果')
         if i==81:
             for btn in t.locator('section button').all():
@@ -120,11 +123,30 @@ def test(i):
     print(n,src.name,flush=True)
     return [src.relative_to(f).as_posix(),tests]
 if __name__=='__main__':
-    t=start()
-    t.set_default_timeout(5500)
+    import argparse
+    from catalog import projects
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--write',action='store_true')
+    parser.add_argument('--id',type=int,choices=range(1,len(projects)+1))
+    args=parser.parse_args()
     path=root/'production/checks.json'
-    result=json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
-    for i in range(int(sys.argv[1]) if len(sys.argv)>1 else 1,101):
-        result[str(i)]=test(i)
-        path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
-    end()
+    result=json.loads(path.read_text(encoding='utf8')) if args.id else {}
+    with tempfile.TemporaryDirectory() as temp:
+        if not args.write:
+            screens=Path(temp)
+        t=start()
+        try:
+            t.set_default_timeout(10000)
+            for i in ([args.id] if args.id else range(1,len(projects)+1)):
+                result[str(i)]=test(i)
+                if result[str(i)][0]!=projects[i-1]['primary']:
+                    raise ValueError(f'{i} 主文件不符')
+        finally:
+            end()
+    if args.write:
+        path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8',newline='\n')
+    else:
+        saved=json.loads(path.read_text(encoding='utf8'))
+        for k,v in result.items():
+            if sorted(saved[k][1])!=sorted(v[1]) or saved[k][0]!=v[0]:
+                raise ValueError(f'{k} 验证结果变化 {v}')

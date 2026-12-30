@@ -1,5 +1,9 @@
 from base import *
-import zipfile,hashlib,re
+from catalog import projects,files_for,prompt
+import zipfile,hashlib,re,argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--id',type=int,choices=range(1,len(projects)+1))
+args=parser.parse_args()
 checks=json.loads((root/'production/checks.json').read_text(encoding='utf8'))
 packs=out/'packages'
 packs.mkdir(exist_ok=True)
@@ -9,15 +13,21 @@ extra={8:'三图替换后单页打印',18:'下载透明图排版并核对尺寸'
 source=Path(__file__).parent
 template=(source/'client.html').read_text(encoding='utf8')
 rules={}
-for line in (source/'standards.txt').read_text(encoding='utf8').splitlines():
-    number,need,scope,qa=line.split('|')
-    rules[number]=dict(need=need,scope=scope,qa=qa)
-assert set(rules)=={f'{i:03}' for i in range(1,101)}
+approved={}
+for x in projects:
+    n=x['n']
+    rules[n]=dict(need=x['need'],scope=x['output'],qa=x['qa'])
+    approved[n]=files_for(out/n,x)
+    if checks[str(int(n))][0]!=x['primary']:
+        raise ValueError('主文件与验证记录不符 '+n)
+def add(z,name,data):
+    info=zipfile.ZipInfo(name)
+    z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=5)
 def desk(config):
     return template.replace('__SPECS__',json.dumps(config,ensure_ascii=False).replace('</','<\\/'))
 limits.update({57:'原流水表另附，月汇总工具按分计算，负数请按收支方向分列。',67:'按周一归组，退单可负数，异常不参与汇总。',73:'可直接载入带表头的 UTF-8 CSV，同编号冲突整组待核。',93:'商品编号可变，每个编号须有 front、back 两个视角。',95:'请先设定地区、关键词和基准日期，并人工核验原链。'})
 rows=[]; hashes=[]; cards=[]
-for i in range(1,101):
+for i,project in enumerate(projects,1):
     f=folder(i)
     n=f.name
     x=items[i]
@@ -30,9 +40,8 @@ for i in range(1,101):
     if i in [43,56,57,59,66,71,72,73,74,76,77,81,82,83,84,85,86,87,88,89,90,91,92,93]:
         note+=' 包内包含仓库原附件或其改版。'
     if (f/'edit.html').exists():note+=' 在 edit.html 编辑后导出客户阅读版或打印。'
-    paths=sorted(p for p in f.rglob('*') if p.is_file() and p.name!='README.md')
+    paths=approved[n]
     listing=' · '.join(f'[{p.name}]({p.relative_to(f).as_posix()})' for p in paths)
-    prompt=(root/f'projects/{n}.md').read_text(encoding='utf8').split(chr(96)*3+'text\n')[1].split(chr(96)*3)[0]
     rule=rules[n]
     demo=[p for p in paths if p.suffix.lower() in ('.mp4','.mp3','.wav','.srt','.csv','.pptx','.xlsx') or p.name in ('print.pdf','copy.txt','output.txt','edit.html','cut.edl') or (i in (1,2,3,5,6,7,8,15,16,17,18,19,20,44,47,71,72,74,81,82,83) and p.suffix in ('.png','.pdf','.html'))]
     signatures=set()
@@ -54,15 +63,17 @@ for i in range(1,101):
 样稿验证记录
 '''+'\n'.join(tests)
     zipname=packs/(n+'.zip')
-    with zipfile.ZipFile(zipname,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
-        for p in paths:z.write(p,'files/'+p.relative_to(f).as_posix())
-        z.writestr('README.txt',record)
-        z.writestr('client.html',desk({n:rule}))
-        z.writestr('reference/prompt.txt',prompt)
-        z.write(root/f'skills/opc-{n}.zip',f'reference/opc-{n}.zip')
-        z.write(out/f'previews/{n}.jpg','reference/preview.jpg')
-    with zipfile.ZipFile(zipname) as z:
-        assert z.testzip() is None and 'files/'+primary in z.namelist()
+    if not args.id or args.id==i:
+        with zipfile.ZipFile(zipname,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+            z.comment=b'OPC-INTERNAL-V1'
+            for p in paths:add(z,'files/'+p.relative_to(f).as_posix(),p.read_bytes())
+            add(z,'README.txt',record)
+            add(z,'client.html',desk({n:rule}))
+            add(z,'reference/prompt.txt',prompt(project))
+            add(z,f'reference/opc-{n}.zip',(root/f'skills/opc-{n}.zip').read_bytes())
+            add(z,'reference/preview.jpg',(out/f'previews/{n}.jpg').read_bytes())
+        with zipfile.ZipFile(zipname) as z:
+            if z.testzip() or 'files/'+primary not in z.namelist():raise ValueError(zipname)
     hashes.append(hashlib.sha256(zipname.read_bytes()).hexdigest()+'  packages/'+zipname.name)
     write(i,'README.md',f'''# {n}　{name}
 
@@ -89,8 +100,8 @@ for i in range(1,101):
 '''+'\n'.join('- '+s for s in tests))
     rows.append(f'|[{n} {name}]({n}/README.md)|{typ}|[下载](packages/{n}.zip) · [预览](previews/{n}.jpg)|{note}|')
     cards.append(f'<article data-group="{typ}"><a href="{n}/{primary}"><img loading="lazy" src="previews/{n}.jpg" alt="{name}"></a><section><small>{n}　/　{typ}</small><h2>{name}</h2><p>{note}</p><footer><a href="{n}/{primary}">打开文件</a> · <a href="packages/{n}.zip" download>制作包</a> · <a href="client.html#{n}">客户交付</a> · <a href="../runs/index.html#{n}">看步骤</a></footer></section></article>')
-(out/'client.html').write_text(desk(rules),encoding='utf8')
-(out/'SHA256SUMS').write_text('\n'.join(hashes)+'\n',encoding='utf8')
+(out/'client.html').write_text(desk(rules),encoding='utf8',newline='\n')
+(out/'SHA256SUMS').write_text('\n'.join(hashes)+'\n',encoding='utf8',newline='\n')
 (out/'README.md').write_text('''# 100 项模拟单交付目录
 
 **单项 ZIP 为内部制作包，请勿原样转交。** 解压后打开 client.html，根据需求确认单制作定稿，再按清单选择文件导出独立客户包。[交接操作与限制](handoff.md) · [校验值](SHA256SUMS)
@@ -101,10 +112,10 @@ files 目录放工具与样稿，reference 目录放预览、提示词和 Skill�
 
 |项目|类型|文件|使用范围|
 |---|---|---|---|
-'''+'\n'.join(rows)+'\n',encoding='utf8')
+'''+'\n'.join(rows)+'\n',encoding='utf8',newline='\n')
 (out/'index.html').write_text('''<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>交付文件 · 100 项</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f2f3ec;color:#173f37;font:16px/1.6 Microsoft YaHei,sans-serif}header{background:#163e39;color:white;padding:20px 5%}h1,h2{margin:6px 0}small{color:#965121}input,select{border:0;border-radius:6px;padding:10px;font:inherit;margin:4px;max-width:90%}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px;padding:26px 5%}article{background:white;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}article[hidden]{display:none}img{width:100%;height:240px;object-fit:contain;background:#e6e8e1}section{display:flex;flex-direction:column;flex:1;padding:16px 22px}footer{margin-top:auto}p{margin:6px 0 18px}a{color:#175b46}</style>
 <header><h1>交付文件 · 100 项</h1><p>制作包含模拟素材和内部资料。请点「客户交付」确认规格，选择定稿后另行打包。</p><input type=search placeholder="编号、名称或关键词" aria-label="搜索"><select aria-label="类型"><option value="">全部类型</option><option>图像</option><option>有声图文</option><option>资料</option><option>模板或方案</option><option>本地工具</option></select> <output>100 项</output></header><main>'''+''.join(cards)+'''</main><script>
 function filter(){let count=0,q=document.querySelector("input").value.trim().toLowerCase(),g=document.querySelector("select").value;for(const a of document.querySelectorAll("article")){a.hidden=!!(g&&a.dataset.group!==g)||!a.textContent.toLowerCase().includes(q);if(!a.hidden)count++}document.querySelector("output").textContent=count+" 项"}
-document.oninput=filter;document.onchange=filter</script></html>''',encoding='utf8')
+document.oninput=filter;document.onchange=filter</script></html>''',encoding='utf8',newline='\n')
 print(len(rows),'packages')

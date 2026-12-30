@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'">
+<title>经营台账 · 一人公司</title>
+<link rel="stylesheet" href="../web/style.css"><link rel="stylesheet" href="ledger.css">
+<header><strong>一人公司　/　经营台账</strong><div><a href="../index.html">项目工作台</a><a href="../delivery/client.html" target="_blank" rel="noopener">客户交付 ↗</a></div></header>
+<main>
+<div class="wide row"><div><h1>订单与收支</h1><small>只填代号，金额单位为元。本页不自动保存，请将明文备份存到仓库外。</small></div>
+<div><button id="backup">备份台账</button> <button id="restore">导入台账</button><input hidden id="file" type="file" accept=".json"></div></div>
+<div id="summary" class="wide"></div>
+<aside><div class="row"><h2>订单</h2><button id="new">＋ 新建</button></div>
+<input type="search" id="search" aria-label="查找订单" placeholder="订单号、项目、客户代号">
+<select id="customer" aria-label="按客户汇总"></select><select id="filter" aria-label="按阶段筛选"></select>
+<small id="totals"></small><nav></nav></aside>
+<section>
+<div class="row"><h2 id="title">新建订单</h2><output id="status" role="status"></output></div>
+<form id="editor">
+<label>项目<select id="project"></select></label>
+<div class="pair">
+<label>订单号<input id="order" maxlength="48" required placeholder="如 M-001"></label>
+<label>客户代号<input id="alias" maxlength="40" required placeholder="如 北店"></label>
+<label>阶段<select id="stage"></select></label>
+<label>交期<input type="date" id="date"></label>
+<label>版本<input id="version" maxlength="20" value="v1" required></label>
+<label>回访日<input type="date" id="follow"></label>
+</div>
+<h2>01　报价预算</h2>
+<div id="estimate" class="pair"></div>
+<div class="row panel"><strong id="suggestion"></strong><button type="button" id="apply">填入约定价</button></div>
+<h2>02　实际收支</h2>
+<div id="actual" class="pair"></div>
+<p id="balance"></p><small>现金结余按实收减实际支出计算。扣人工结余再减实际工时乘目标时薪。未计税费，退款请更新净实收。</small>
+<h2>03　要求与交接</h2>
+<div id="requirements"></div>
+<label>本次变更、返修反馈、交付凭据编号或复盘<textarea id="note" rows="3" maxlength="3000" placeholder="仅供内部留存，不进入交付草稿"></textarea></label>
+<div class="row"><button class="primary" id="save">保存到本页</button><button type="button" id="draft">导出交付草稿</button>
+<a id="handoff" target="_blank" rel="noopener">打开交付工作台 ↗</a></div>
+</form>
+<h2>变更记录</h2><ol id="history"></ol>
+<footer>每次保存新增一条记录。先保存，再备份台账。交付草稿只带订单需求，不含客户代号、成本、收支和内部备注。交付工作台需重新选文件与复核。</footer>
+</section></main>
+<script src="../web/projects.js"></script><script src="ledger.js"></script></html>
